@@ -58,26 +58,26 @@ Notes:
 
 ## AI Assistant Tool Provider (native in v0.2.0+)
 
-This integration registers its own **LLM API** () named **Innodigym**, so it shows up natively in your AI assistant's **Tool Providers** list — right next to **Device control** (built-in Assist API) and any MCP-based entries like Music Assistant's. No external MCP server process is required.
+This integration registers its own **LLM API** (`llm.async_register_api`) named **Innodigym**, so it shows up natively in your AI assistant's **Tool Providers** list — right next to **Device control** (built-in Assist API) and any MCP-based entries like Music Assistant's. No external MCP server process is required.
 
 How to enable it:
 1. Update this integration to **0.2.0** or newer in HACS / Marketplace and **restart Home Assistant**.
 2. Open your conversation agent's settings (the page with **Tool Providers**) and tick the **Innodigym** chip (you can keep **Device control** selected too for lights/other devices).
 
-Tools exposed to the assistant ( prefix):
+Tools exposed to the assistant (`innodigym__` prefix):
 
 | Tool | What it does | Safety |
 |---|---|---|
-|  | Connection, load state, mode, target weight per cable, live force, rep counters, volume, machine min/max limits | Read-only |
-|  | Observes live telemetry for  seconds (default 5, 1–15) and returns peak force and **rep deltas** for that window | Read-only |
-|  | Sets target weight per cable () and  (, , , ) | Only works while **unloaded**; never engages tension |
-|  | Immediately removes motor resistance () | Safe stop |
-|  | Engages motor resistance remotely () — hardware-verified on P1 Plus | Requires  parameter from model, bridge started with , not already loaded, fresh telemetry |
-|  | Buzzer volume – (0 = mute) | Bridge-validated |
+| `innodigym__get_status` | Connection, load state, mode, target weight per cable, live force, rep counters, volume, machine min/max limits | Read-only |
+| `innodigym__measure_workout` | Observes live telemetry for `duration_s` seconds (default 5, 1–15) and returns peak force and **rep deltas** for that window | Read-only |
+| `innodigym__set_weight` | Sets target weight per cable (`weight_kg`) and `mode` (`standard`, `eccentric`, `chain`, `speed`) | Only works while **unloaded**; never engages tension |
+| `innodigym__unload` | Immediately removes motor resistance (`05 02`) | Safe stop |
+| `innodigym__load` | Engages motor resistance remotely (`05 04`) — hardware-verified on P1 Plus | Requires `confirm: true` parameter from model, bridge started with `--allow-load`, not already loaded, fresh telemetry |
+| `innodigym__set_volume` | Buzzer volume `0`–`10` (0 = mute) | Bridge-validated |
 
-Tool refusals (e.g. "Machine reports LOADED") are returned to the model via  with the bridge's message so the assistant can explain why in the conversation's language.
+Tool refusals (e.g. "Machine reports LOADED") are returned to the model via `llm.ToolResult(error=True)` with the bridge's message so the assistant can explain why in the conversation's language.
 
-**Bonus — also served over Home Assistant's MCP Server:** because it is a standard registered LLM API, HA's built-in **MCP Server** integration automatically serves it over Streamable HTTP at  ( = ) — useful for connecting external AI clients to HA's auth.
+**Bonus — also served over Home Assistant's MCP Server:** because it is a standard registered LLM API, HA's built-in **MCP Server** integration automatically serves it over Streamable HTTP at `/api/mcp/<api_id>` (`api_id` = `innodigym-<entry_id>`) — useful for connecting external AI clients to HA's auth.
 
 ## Configuration flow
 
