@@ -131,13 +131,18 @@ class BridgeClientTests(unittest.IsolatedAsyncioTestCase):
         await self.bridge.unload()
         await self.bridge.load(confirm=True)
         await self.bridge.connect_machine(address="AA:BB:CC:DD:EE:FF")
+        await self.bridge.start_workout("starter_push", {"auto_set_weight": True})
+        await self.bridge.workout_action("skip_rest")
         self.assertEqual(self.calls, [
             ("/api/weight", {"weight_kg": 7.5, "mode": "chain"}),
             ("/api/volume", {"volume": 0}),
             ("/api/unload", {}),
             ("/api/load", {"confirm": True}),
             ("/api/connect", {"address": "AA:BB:CC:DD:EE:FF", "name_hint": ""}),
+            ("/api/workout/start", {"plan_id": "starter_push", "auto_set_weight": True}),
+            ("/api/workout/action", {"action": "skip_rest"}),
         ])
+        self.assertIsInstance(api.push_delay_s({"workout": {"phase": "rest", "reps_done": 0}}, {"workout": {"phase": "active", "reps_done": 1}}, 0.05, 1.0), float)
 
     async def test_refusal_carries_bridge_error_and_state(self):
         self.mode = "refuse"

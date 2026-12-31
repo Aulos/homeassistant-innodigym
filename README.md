@@ -79,6 +79,31 @@ Tool refusals (e.g. "Machine reports LOADED") are returned to the model via `llm
 
 **Bonus — also served over Home Assistant's MCP Server:** because it is a standard registered LLM API, HA's built-in **MCP Server** integration automatically serves it over Streamable HTTP at `/api/mcp/<api_id>` (`api_id` = `innodigym-<entry_id>`) — useful for connecting external AI clients to HA's auth.
 
+## Guided Workouts (v0.3.0+ — requires bridge with `/api/workout/*` endpoints)
+
+In addition to live gym control, the bridge supports **guided workout sessions** (starter plans, custom plans saved on the bridge, automatic weight changes between sets while unloaded, rep counting from cumulative counter deltas, rest timers, optional opt-in auto-unload, and session history).
+
+Version 0.3.0 adds Home Assistant entities and Tool Provider tools for workouts:
+
+**New sensors (available whenever bridge HTTP is reachable, even when gym BLE is idle):**
+- **Workout state** — enum sensor (`idle`, `ready`, `active`, `rest`, `completed`) with attributes `plan_name`, `exercise_name`, `set_in_exercise`, `exercise_set_count`, `target_weight_kg`, `target_reps`, `reps_done`, `rest_remaining_s`, `target_reached`, `paused`, `sets_done_count`, `message`.
+- **Workout set reps** — live reps done in the current set.
+
+**New native LLM / Tool Provider tools (`innodigym__` prefix):**
+- `innodigym__list_workouts` — lists starter presets and saved plans (IDs and structure) plus recent sessions and current workout state.
+- `innodigym__start_workout` — starts a plan by `plan_id` or a custom `plan` JSON object (`name`, `exercises` with `name`, `mode`, `weight_kg` per cable, `reps`, `sets` count or list, `rest_s`); optional `auto_set_weight` (default true) and `auto_unload_on_target` (default false).
+- `innodigym__control_workout` — `action`: `skip_rest`, `finish_set` (unload + log set), `pause`, `resume`, `skip_set`, `skip_exercise`, `stop` (unload if loaded + save partial session), `dismiss`.
+
+Example prompts to a Tool-Provider-enabled assistant (e.g. Polish):
+- *"Jakie plany treningowe mam dostępne? Zacznij Starter Push."*
+- *"Stwórz trening: 3 serie po 8 powtórzeń wyciskania po 8 kg i 3 serie po 10 przyciągania po 5 kg, przerwy 60 s, i zacznij go."*
+- *"Pomiń przerwę"* / *"Zakończ serię"* / *"Zatrzymaj trening"*.
+
+**Safety model of workouts:**
+- Workouts **never auto-load motor tension**. User starts each set with the physical handle button (or an explicit Load call they asked for).
+- Weight changes happen **only while unloaded** (between sets / during rest); bridge `set_weight` guards still refuse while loaded or outside machine limits.
+- Stopping a workout or finishing a set early uses Unload (`05 02`) and saves completed sets to bridge history (persisted on the bridge host; in the Innodigym Bridge App v0.2.0+ under `/data` so it survives updates).
+
 ## Configuration flow
 
 In Home Assistant: **Settings → Devices & Services → Add Integration → Innodigym**, then enter your bridge URL (e.g. `http://192.168.1.100:8080`). If you later move the bridge, use the integration's **⋮ menu → Reconfigure** to update the URL without re-creating entities.
