@@ -56,6 +56,29 @@ Notes:
 - Close the vendor phone app (INNODIGYM / VT Fit) so it doesn't hold the gym's BLE link.
 - The bridge has **no login/password** — run it only on a trusted home LAN.
 
+## AI Assistant Tool Provider (native in v0.2.0+)
+
+This integration registers its own **LLM API** () named **Innodigym**, so it shows up natively in your AI assistant's **Tool Providers** list — right next to **Device control** (built-in Assist API) and any MCP-based entries like Music Assistant's. No external MCP server process is required.
+
+How to enable it:
+1. Update this integration to **0.2.0** or newer in HACS / Marketplace and **restart Home Assistant**.
+2. Open your conversation agent's settings (the page with **Tool Providers**) and tick the **Innodigym** chip (you can keep **Device control** selected too for lights/other devices).
+
+Tools exposed to the assistant ( prefix):
+
+| Tool | What it does | Safety |
+|---|---|---|
+|  | Connection, load state, mode, target weight per cable, live force, rep counters, volume, machine min/max limits | Read-only |
+|  | Observes live telemetry for  seconds (default 5, 1–15) and returns peak force and **rep deltas** for that window | Read-only |
+|  | Sets target weight per cable () and  (, , , ) | Only works while **unloaded**; never engages tension |
+|  | Immediately removes motor resistance () | Safe stop |
+|  | Engages motor resistance remotely () — hardware-verified on P1 Plus | Requires  parameter from model, bridge started with , not already loaded, fresh telemetry |
+|  | Buzzer volume – (0 = mute) | Bridge-validated |
+
+Tool refusals (e.g. "Machine reports LOADED") are returned to the model via  with the bridge's message so the assistant can explain why in the conversation's language.
+
+**Bonus — also served over Home Assistant's MCP Server:** because it is a standard registered LLM API, HA's built-in **MCP Server** integration automatically serves it over Streamable HTTP at  ( = ) — useful for connecting external AI clients to HA's auth.
+
 ## Configuration flow
 
 In Home Assistant: **Settings → Devices & Services → Add Integration → Innodigym**, then enter your bridge URL (e.g. `http://192.168.1.100:8080`). If you later move the bridge, use the integration's **⋮ menu → Reconfigure** to update the URL without re-creating entities.
