@@ -1,0 +1,13 @@
+{
+  "domain": "innodigym",
+  "name": "Innodigym",
+  "codeowners": [
+    "@Aulos"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Aulos/homeassistant-innodigym",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Aulos/homeassistant-innodigym/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
