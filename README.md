@@ -80,7 +80,7 @@ All entities have friendly names prefixed with the device name (e.g. `Innodigym 
   - Mode — `standard`, `eccentric`, `chain`, `speed`
 - **Buttons**
   - **Unload (stop resistance)** — sends `05 02` to cut motor resistance. Safe direction.
-  - **Load resistance (05 04)** — only available when the bridge is started with `--allow-load`, the gym is connected, and it is currently unloaded.
+  - **Load resistance (05 04)** — hardware-verified on P1 Plus. Only available when the bridge is started with `--allow-load`, the gym is connected, and it is currently unloaded.
   - **Reconnect gym (BLE)** — re-establishes the bridge's BLE connection if the gym link dropped.
 
 ## Remote Load safety
